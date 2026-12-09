@@ -45,11 +45,18 @@ for (const route of routes) {
   });
 }
 
-test("root redirects by Accept-Language, first supported language wins", async ({ request }) => {
+test("root: Khmer browsers redirect to /km, everyone else (incl. Googlebot) gets the English home with WebSite JSON-LD", async ({ request }) => {
   const go = (al: string) => request.get("/", { headers: { "accept-language": al }, maxRedirects: 0 });
-  expect((await go("km-KH,km;q=0.9")).headers().location).toMatch(/\/km$/);
-  expect((await go("en-US,km;q=0.9")).headers().location).toMatch(/\/en$/);
-  expect((await go("fr-FR,de;q=0.9")).headers().location).toMatch(/\/en$/);
+  const km = await go("km-KH,km;q=0.9");
+  expect(km.status()).toBe(307);
+  expect(km.headers().location).toMatch(/\/km$/);
+  for (const al of ["en-US,km;q=0.9", "fr-FR,de;q=0.9", ""]) {
+    const res = await go(al);
+    expect(res.status(), al).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('"@type":"WebSite"');
+    expect(html).toContain('"name":"Nanoshield Cambodia"');
+  }
 });
 
 test("unknown locale, page and service return 404", async ({ request }) => {
