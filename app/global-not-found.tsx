@@ -23,7 +23,7 @@ export default function GlobalNotFound() {
             Page not found · <span lang="km">រកមិនឃើញទំព័រ</span>
           </h1>
           <div className="flex flex-wrap gap-4">
-            <Link href="/en" className="btn">
+            <Link href="/" className="btn">
               Home
             </Link>
             <Link href="/km" lang="km" className="btn-ghost">

@@ -4,7 +4,7 @@
       "startServerCommand": "npx next start -p 3124",
       "startServerReadyPattern": "Ready",
       "url": [
-        "http://localhost:3124/en",
+        "http://localhost:3124/",
         "http://localhost:3124/km",
         "http://localhost:3124/en/packages",
         "http://localhost:3124/en/faq",

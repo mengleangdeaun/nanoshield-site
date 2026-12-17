@@ -1,17 +1,17 @@
 # Nanoshield Cambodia
 
-> Nanoshield Cambodia applies patented Nanotube ceramic coating (paint protection system, "PPS") to cars in Phnom Penh, Cambodia. The coating is rated 10H on the pencil hardness test (certified by SGS), is imported from the UK, and protects paint for up to 7 years.
+> Nanoshield Cambodia applies patented Nanotube ceramic coating (paint protection system, "PPS") to cars in Phnom Penh, Cambodia. The coating is rated 10H on the pencil hardness test (certified by SGS), is imported from the UK, and protects paint for up to 6 years depending on the package.
 
 - Location: Chamkadong branch, #02A, Street 217, Sangkat Dangkor, Khan Dangkor, Phnom Penh (Chamkadong Road)
 - Phone: +855 76 2222 188 (076 2222 188)
 - Telegram: @NanoshieldCeramic (https://t.me/NanoshieldCeramic)
 - Map: https://maps.app.goo.gl/nEmM1kXBukdYmPY46
-- Languages: English (/en) and Khmer (/km)
+- Languages: English (/ and /en/...) and Khmer (/km)
 
 ## Pages
 
-- [Home](https://nanoshield-cambodia.com/en): what ceramic coating is, benefits, technology, packages, services, application process, FAQ, aftercare
-- [Packages](https://nanoshield-cambodia.com/en/packages): PPS Silver N18, Platinum N36, Gold N60, Diamond N72, and SkinX (NP) coating for paint protection film. Prices on request.
+- [Home](https://nanoshield-cambodia.com/): what ceramic coating is, benefits, technology, packages, services, application process, FAQ, aftercare
+- [Packages](https://nanoshield-cambodia.com/en/packages): PPS Silver N18 (1.5 years of protection), Platinum N36 (3 years), Gold N60 (5 years), Diamond N72 (6 years), and SkinX P60 (5 years) coating for paint protection film. Prices on request.
 - [FAQ](https://nanoshield-cambodia.com/en/faq): PPF vs PPS, scratches, SkinX, warranty, maintenance, aftercare
 - [Bacteria cleaning](https://nanoshield-cambodia.com/en/services/bacteria-cleaning)
 - [Steam wash](https://nanoshield-cambodia.com/en/services/steam-wash)
@@ -24,3 +24,4 @@
 - Benefits: gloss enhancement, scratch resistance, water repellency, acid-rain and UV protection, bird-dropping protection.
 - Application: inspect, wash and decontaminate, polish, coat, cure and hand over.
 - A coating does not fill deep scratches; those need paint repair before coating.
+- Aftercare: keep the car dry and unwashed for the first 48 hours (if it rains, rinse with clean water and dry gently); then wash every 1–2 weeks with a pH-neutral shampoo; never use strong detergents, dish soap or laundry soap; remove bird droppings and tree sap promptly.

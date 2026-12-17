@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { locales, paths } from "../content/site";
+import { locales, pagePath, paths } from "../content/site";
 
-const routes = locales.flatMap((l) => paths.map((p) => `/${l}${p}`));
+// Public URLs: the English home is `/` (not /en).
+const routes = locales.flatMap((l) => paths.map((p) => pagePath(l, p)));
 
 const bg = (page: import("@playwright/test").Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -27,7 +28,7 @@ for (const route of routes) {
     expect(headers["x-content-type-options"]).toBe("nosniff");
 
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://nanoshield-cambodia.com${route}`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://nanoshield-cambodia.com${route === "/" ? "" : route}`); // root: same URL, Next drops the "/"
     for (const l of [...locales, "x-default"]) {
       await expect(page.locator(`link[rel="alternate"][hreflang="${l}"]`)).toHaveCount(1);
     }
@@ -46,17 +47,33 @@ for (const route of routes) {
 }
 
 test("root: Khmer browsers redirect to /km, everyone else (incl. Googlebot) gets the English home with WebSite JSON-LD", async ({ request }) => {
-  const go = (al: string) => request.get("/", { headers: { "accept-language": al }, maxRedirects: 0 });
+  const go = (al: string, referer?: string) =>
+    request.get("/", { headers: { "accept-language": al, ...(referer && { referer }) }, maxRedirects: 0 });
   const km = await go("km-KH,km;q=0.9");
   expect(km.status()).toBe(307);
   expect(km.headers().location).toMatch(/\/km$/);
+  // Clicking "EN" inside the site keeps a Khmer browser on English.
+  expect((await go("km-KH,km;q=0.9", "http://localhost:3123/km/faq")).status()).toBe(200);
+  expect((await go("km-KH,km;q=0.9", "https://www.google.com/")).status()).toBe(307);
   for (const al of ["en-US,km;q=0.9", "fr-FR,de;q=0.9", ""]) {
     const res = await go(al);
     expect(res.status(), al).toBe(200);
     const html = await res.text();
     expect(html).toContain('"@type":"WebSite"');
     expect(html).toContain('"name":"Nanoshield Cambodia"');
+    // The root is the English home's own canonical URL, not an alternate of /en.
+    expect(html).toContain('<link rel="canonical" href="https://nanoshield-cambodia.com"/>');
   }
+});
+
+test("/en permanently redirects to the English home at / (query kept); other /en pages stay", async ({ request }) => {
+  const res = await request.get("/en?utm_source=fb", { maxRedirects: 0 });
+  expect(res.status()).toBe(308);
+  expect(res.headers().location).toMatch(/^(https?:\/\/[^/]+)?\/\?utm_source=fb$/);
+  expect((await request.get("/en/faq", { maxRedirects: 0 })).status()).toBe(200);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("<loc>https://nanoshield-cambodia.com/</loc>");
+  expect(sitemap).not.toContain("<loc>https://nanoshield-cambodia.com/en</loc>");
 });
 
 test("unknown locale, page and service return 404", async ({ request }) => {
@@ -102,6 +119,17 @@ test("language switch keeps the current page", async ({ page }) => {
   await page.getByRole("link", { name: /Khmer/ }).click();
   await expect(page).toHaveURL(/\/km\/services\/steam-wash$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "km");
+});
+
+test("Khmer browser: EN on the Khmer home lands on the English home at / and stays there", async ({ browser }) => {
+  const ctx = await browser.newContext({ locale: "km-KH" });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/km$/);
+  await page.getByRole("link", { name: /English/ }).click();
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await ctx.close();
 });
 
 // Launch gate: verify no unrendered placeholders or design tokens remain.
@@ -190,6 +218,37 @@ test("benefits grid: decorative logo arc fills the 8th block on desktop, hidden 
 
   await page.setViewportSize({ width: 375, height: 800 });
   await expect(deco).toBeHidden();
+});
+
+test("benefits: every card has a described photo; split photos carry two tags (EN + KM)", async ({ page }) => {
+  for (const lang of ["en", "km"]) {
+    await page.goto(`/${lang}`);
+    const photos = page.locator("#benefits ul > li img");
+    await expect(photos).toHaveCount(7);
+    for (const alt of await photos.evaluateAll((imgs) => imgs.map((i) => i.getAttribute("alt") ?? ""))) {
+      expect(alt.length).toBeGreaterThan(10);
+    }
+    const tags = page.locator("#benefits ul > li [aria-hidden='true'] > span");
+    await expect(tags).toHaveCount(8); // 4 split photos × 2 halves
+    const last = photos.last();
+    await last.scrollIntoViewIfNeeded();
+    await expect.poll(() => last.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  }
+});
+
+test("packages show each protection period; aftercare says 48 hours (EN + KM)", async ({ page }) => {
+  for (const [lang, years, hours] of [["en", "years", "48 hours"], ["km", "ឆ្នាំ", "48 ម៉ោង"]] as const) {
+    await page.goto(`/${lang}/packages`);
+    for (const [code, n] of [["N18", "1.5"], ["N36", "3"], ["N60", "5"], ["N72", "6"]]) {
+      await expect(page.locator("#packages li", { hasText: code })).toContainText(`${n} ${years}`);
+    }
+    await expect(page.locator("#packages")).toContainText("P60");
+    const html = await page.content();
+    expect(html).toContain(`5 ${years}.`); // SkinX in the Service JSON-LD
+    await page.goto(lang === "en" ? "/" : "/km");
+    await expect(page.locator("#aftercare")).toContainText(hours);
+    await expect(page.locator("body")).not.toContainText(/\b7 (days|years)\b|7 ថ្ងៃ|(?<!2)7 ឆ្នាំ/);
+  }
 });
 
 test("coating section shows the paint cross-section diagram (EN + KM)", async ({ page }) => {

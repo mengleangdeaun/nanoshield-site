@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale, type Locale } from "@/content";
-import { serviceSlugs, site, type ServiceSlug } from "@/content/site";
+import { pagePath, serviceSlugs, site, type ServiceSlug } from "@/content/site";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteHeader } from "@/components/SiteHeader";
 import * as S from "@/components/sections";
@@ -44,13 +44,13 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
               <nav aria-label="Breadcrumb">
                 <ol className="eyebrow m-0 flex list-none flex-wrap gap-2 p-0 text-muted">
                   <li>
-                    <Link href={`/${lang}`} className="text-muted hover:text-orange">
+                    <Link href={pagePath(r.lang, "")} className="text-muted hover:text-orange">
                       {d.nav.home}
                     </Link>
                   </li>
                   <li aria-hidden="true">/</li>
                   <li>
-                    <Link href={`/${lang}#services`} className="text-muted hover:text-orange">
+                    <Link href={`${pagePath(r.lang, "")}#services`} className="text-muted hover:text-orange">
                       {d.nav.services}
                     </Link>
                   </li>
@@ -85,9 +85,9 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
       <JsonLd data={serviceSchema(r.lang, service)} />
       <JsonLd
         data={breadcrumbSchema([
-          { name: d.nav.home, path: `/${lang}` },
-          { name: d.nav.services, path: `/${lang}#services` },
-          { name: service.title, path: `/${lang}${path}` },
+          { name: d.nav.home, path: pagePath(r.lang, "") },
+          { name: d.nav.services, path: `${pagePath(r.lang, "")}#services` },
+          { name: service.title, path: pagePath(r.lang, path) },
         ])}
       />
     </>

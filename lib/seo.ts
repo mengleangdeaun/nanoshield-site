@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import type { Dictionary, Locale } from "@/content";
-import { SITE_URL, site, locales } from "@/content/site";
+import { SITE_URL, site, locales, pagePath } from "@/content/site";
 
 /** Canonical + hreflang + Open Graph for one page. `path` has no locale prefix ("" for home). */
 // app/opengraph-image.tsx sits outside the [lang] root layout, so it isn't auto-attached; link it explicitly.
 const ogImage = { url: "/opengraph-image", width: 1200, height: 630, alt: "Nanoshield Cambodia — Shine like a diamond." };
 
 export function pageMeta(lang: Locale, d: Dictionary, path: string, title: string, description: string): Metadata {
-  const url = `/${lang}${path}`;
+  const url = pagePath(lang, path);
   return {
     metadataBase: new URL(SITE_URL),
     title,
     description,
     alternates: {
       canonical: url,
-      languages: { ...Object.fromEntries(locales.map((l) => [l, `/${l}${path}`])), "x-default": `/en${path}` },
+      languages: { ...Object.fromEntries(locales.map((l) => [l, pagePath(l, path)])), "x-default": pagePath("en", path) },
     },
     openGraph: {
       type: "website",
@@ -40,7 +40,7 @@ export function businessSchema(lang: Locale, d: Dictionary) {
         "@id": BUSINESS_ID,
         name: site.name,
         description: d.meta.description,
-        url: `${SITE_URL}/${lang}`,
+        url: `${SITE_URL}${pagePath(lang, "")}`,
         telephone: site.phone,
         image: `${SITE_URL}/opengraph-image`,
         address: { "@type": "PostalAddress", ...site.address },
@@ -107,8 +107,14 @@ export function packagesSchema(lang: Locale, d: Dictionary) {
       name: d.packages.title,
       // No price: prices are "ask for our current pricelist" until supplied.
       itemListElement: [
-        ...d.packages.items.map((p) => ({ name: `PPS ${p.tier} (${p.code})`, description: p.text })),
-        { name: `SkinX (${d.packages.skinx.code})`, description: d.packages.skinx.text },
+        ...d.packages.items.map((p) => ({
+          name: `PPS ${p.tier} (${p.code})`,
+          description: `${p.text} ${d.packages.protection}: ${p.protection}.`,
+        })),
+        {
+          name: `SkinX (${d.packages.skinx.code})`,
+          description: `${d.packages.skinx.text} ${d.packages.protection}: ${d.packages.skinx.protection}.`,
+        },
       ].map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", ...s } })),
     },
   };

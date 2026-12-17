@@ -32,3 +32,9 @@ export type ServiceSlug = (typeof serviceSlugs)[number];
 
 /** Every path (without locale) the site serves. Used by sitemap + tests. */
 export const paths = ["", "/packages", "/faq", ...serviceSlugs.map((s) => `/services/${s}`)];
+
+/**
+ * Public URL path of a page. The English home is the domain root `/` (its one indexable URL, and the only
+ * place Google reads the site name from); `/en` 308-redirects there (proxy.ts). Every other page keeps its prefix.
+ */
+export const pagePath = (lang: Locale, path: string) => (lang === defaultLocale && path === "" ? "/" : `/${lang}${path}`);

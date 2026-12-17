@@ -1,12 +1,20 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import bacteriaCleaning from "@/public/images/bacteria-cleaning.webp";
+import benefitAcidRain from "@/public/images/benefits/acid-rain.webp";
+import benefitDroppingsSap from "@/public/images/benefits/droppings-sap.webp";
+import benefitGloss from "@/public/images/benefits/gloss.webp";
+import benefitNewEveryDay from "@/public/images/benefits/new-every-day.webp";
+import benefitSwirls from "@/public/images/benefits/swirls.webp";
+import benefitUv from "@/public/images/benefits/uv.webp";
+import benefitWater from "@/public/images/benefits/water.webp";
 import beforeAfter01 from "@/public/images/before-after-01.webp";
 import beforeAfter02 from "@/public/images/before-after-02.webp";
 import beforeAfter03 from "@/public/images/before-after-03.webp";
 import beforeAfter04 from "@/public/images/before-after-04.webp";
 import glassCoating from "@/public/images/glass-coating.webp";
 import leatherCoating from "@/public/images/leather-coating.webp";
+import paintLayers from "@/public/images/paint-protection-layers.webp";
 import pencilTest from "@/public/images/PENCIL-HARDNESS-TEST.webp";
 import sgsCert from "@/public/images/SGS-CERTIFICATE.webp";
 import showroom from "@/public/images/showroom.webp";
@@ -14,7 +22,6 @@ import steamWash from "@/public/images/steam-wash.webp";
 import type { Dictionary, Locale } from "@/content";
 import { site, type ServiceSlug } from "@/content/site";
 import { CoatingStructures } from "./CoatingStructures";
-import { PaintDiagram } from "./PaintDiagram";
 
 type P = { d: Dictionary; lang: Locale };
 
@@ -25,6 +32,16 @@ export const servicePhotos: Record<ServiceSlug, StaticImageData> = {
   "leather-coating": leatherCoating,
   "glass-coating": glassCoating,
 };
+/** In the order of `benefits.items` (cropped from the Drive posts 01–06 and the diamond-shine poster). */
+const benefitPhotos: StaticImageData[] = [
+  benefitGloss,
+  benefitSwirls,
+  benefitWater,
+  benefitAcidRain,
+  benefitUv,
+  benefitDroppingsSap,
+  benefitNewEveryDay,
+];
 type H = "h1" | "h2";
 const pad = (i: number) => String(i + 1).padStart(2, "0");
 
@@ -97,7 +114,14 @@ export function Coating({ d }: P) {
           <p className="m-0 text-muted">{c.p2}</p>
         </div>
         <figure className="m-0 flex min-w-0 flex-[1_1_420px] flex-col gap-3">
-          <PaintDiagram labels={c.diagram} />
+          {/* Before/after infographic (Khmer labels on both locales); the alt text carries the meaning. */}
+          <Image
+            src={paintLayers}
+            alt={c.diagram.alt}
+            placeholder="blur"
+            sizes="(min-width: 1280px) 600px, (min-width: 960px) 50vw, 100vw"
+            className="block h-auto w-full"
+          />
           <figcaption className="text-[13px] leading-[22px] text-muted">{c.caption}</figcaption>
         </figure>
       </div>
@@ -114,10 +138,33 @@ export function Benefits({ d }: P) {
         {/* Explicit columns (not auto-fit) so 7 cards + the decoration always fill whole rows: 2×4 or 4×2. */}
         <ul className="m-0 grid list-none grid-cols-1 gap-px border border-line bg-line p-0 sm:grid-cols-2 lg:grid-cols-4">
           {b.items.map((it, i) => (
-            <li key={it.title} className="flex min-h-[200px] flex-col gap-3 bg-surface p-8">
-              <span className="font-display text-sm tracking-[0.2em] text-accent">{pad(i)}</span>
-              <h3 className="m-0 font-display text-[28px] leading-[1.1] font-bold uppercase">{it.title}</h3>
-              <p className="m-0 text-muted">{it.text}</p>
+            <li key={it.title} className="flex flex-col bg-surface">
+              <div className="relative">
+                <Image
+                  src={benefitPhotos[i]}
+                  alt={it.photo}
+                  sizes="(min-width: 1280px) 320px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                  className="block aspect-[3/2] h-auto w-full object-cover"
+                />
+                {/* Split photos: one tag per half (the photo splits at its centre). The alt text already says it. */}
+                {it.tags && (
+                  <div aria-hidden="true" className="force-dark absolute inset-x-0 bottom-0 grid grid-cols-2 text-fg">
+                    {it.tags.map((tag, j) => (
+                      <span
+                        key={tag}
+                        className={`bg-surface/80 px-2 py-1.5 text-center font-display text-xs tracking-[0.08em] uppercase ${j ? "border-t-2 border-orange" : "border-t-2 border-transparent"}`}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-col gap-3 p-8">
+                <span className="font-display text-sm tracking-[0.2em] text-accent">{pad(i)}</span>
+                <h3 className="m-0 font-display text-[28px] leading-[1.1] font-bold uppercase">{it.title}</h3>
+                <p className="m-0 text-muted">{it.text}</p>
+              </div>
             </li>
           ))}
           {/* 8th block: top half of the logo's two rings, rising from the bottom edge. Ring sizes measured
@@ -208,6 +255,10 @@ export function Packages({ d, as }: P & { as?: H }) {
                   <span className="text-orange">{it.tier}</span>
                 </Sub>
                 <p className="m-0 grow text-muted">{it.text}</p>
+                <p className="m-0 flex items-baseline justify-between gap-3 border-t border-line pt-4">
+                  <span className="text-muted">{p.protection}</span>
+                  <span className="font-display text-2xl font-bold">{it.protection}</span>
+                </p>
                 <p className="m-0 font-display text-xl">{p.price}</p>
                 <a href={site.telegram} rel="noopener" className="btn-ghost min-h-11 px-4 text-[15px] tracking-[0.1em]">
                   {p.ask} {it.tier}
@@ -224,6 +275,10 @@ export function Packages({ d, as }: P & { as?: H }) {
             </Sub>
           </div>
           <p className="m-0 flex-[1_1_360px] text-muted">{p.skinx.text}</p>
+          <p className="m-0 flex flex-col">
+            <span className="text-muted">{p.protection}</span>
+            <span className="font-display text-2xl font-bold">{p.skinx.protection}</span>
+          </p>
           <p className="m-0 font-display text-xl">{p.price}</p>
         </div>
       </div>
@@ -339,14 +394,17 @@ export function Aftercare({ d }: P) {
         <div className="flex min-w-0 flex-[1_1_320px] flex-col">
           <Head eyebrow={a.eyebrow} title={a.title} />
         </div>
-        <ul className="m-0 grid min-w-0 flex-[999_1_560px] list-none grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6 p-0">
-          {a.items.map((it) => (
-            <li key={it.title} className="flex flex-col gap-2 border border-line p-6">
-              <strong className="font-display text-xl font-normal uppercase">{it.title}</strong>
-              <span className="text-muted">{it.text}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6 p-0">
+            {a.items.map((it) => (
+              <li key={it.title} className="flex flex-col gap-2 border border-line p-6">
+                <strong className="font-display text-xl font-normal uppercase">{it.title}</strong>
+                <span className="text-muted">{it.text}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="m-0 border-l-[3px] border-orange pl-4 text-muted">{a.note}</p>
+        </div>
       </div>
     </section>
   );

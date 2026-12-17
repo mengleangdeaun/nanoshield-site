@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "@/content";
+import { pagePath } from "@/content/site";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteHeader } from "@/components/SiteHeader";
 import * as S from "@/components/sections";
@@ -30,7 +31,7 @@ export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {
       <JsonLd data={faqSchema(d)} />
       <JsonLd
         data={breadcrumbSchema([
-          { name: d.nav.home, path: `/${lang}` },
+          { name: d.nav.home, path: pagePath(lang, "") },
           { name: d.nav.faq, path: `/${lang}/faq` },
         ])}
       />
