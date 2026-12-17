@@ -239,7 +239,7 @@ test("benefits: every card has a described photo; split photos carry two tags (E
 test("packages show each protection period; aftercare says 48 hours (EN + KM)", async ({ page }) => {
   for (const [lang, years, hours] of [["en", "years", "48 hours"], ["km", "ឆ្នាំ", "48 ម៉ោង"]] as const) {
     await page.goto(`/${lang}/packages`);
-    for (const [code, n] of [["N18", "1.5"], ["N36", "3"], ["N60", "5"], ["N72", "6"]]) {
+    for (const [code, n] of [["N18", "1.5"], ["N36", "3"], ["N60", "5"], ["N72", "7"]]) {
       await expect(page.locator("#packages li", { hasText: code })).toContainText(`${n} ${years}`);
     }
     await expect(page.locator("#packages")).toContainText("P60");
@@ -247,7 +247,7 @@ test("packages show each protection period; aftercare says 48 hours (EN + KM)", 
     expect(html).toContain(`5 ${years}.`); // SkinX in the Service JSON-LD
     await page.goto(lang === "en" ? "/" : "/km");
     await expect(page.locator("#aftercare")).toContainText(hours);
-    await expect(page.locator("body")).not.toContainText(/\b7 (days|years)\b|7 ថ្ងៃ|(?<!2)7 ឆ្នាំ/);
+    await expect(page.locator("body")).not.toContainText(/\b7 days\b|7 ថ្ងៃ/); // cure time is 48 hours
   }
 });
 

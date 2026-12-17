@@ -29,7 +29,7 @@ const en = {
     title2: "a diamond.",
     accent: "ចែងចាំងដូចគ្រាប់ពេជ្រ",
     accentLang: "km",
-    lead: "Patented Nanotube ceramic coating — rated 10H hardness, imported from the UK and engineered for the best paint protection in Cambodia. Protect your car for up to 6 years. Drive a new car every day.",
+    lead: "Patented Nanotube ceramic coating — rated 10H hardness, imported from the UK and engineered for the best paint protection in Cambodia. Protect your car for up to 7 years. Drive a new car every day.",
     ctaPackages: "See packages",
     ctaTelegram: "Chat on Telegram",
     photoAlt: "Black car with a mirror-gloss Nanoshield ceramic coating in the Nanoshield showroom, Phnom Penh",
@@ -124,7 +124,7 @@ const en = {
       { code: "N18", tier: "Silver", protection: "1.5 years", text: "Entry Nanotube protection with the full gloss and water-repellent finish." },
       { code: "N36", tier: "Platinum", protection: "3 years", text: "Longer-lasting Nanotube protection for daily drivers." },
       { code: "N60", tier: "Gold", protection: "5 years", text: "Extended protection for owners who plan to keep their car for years." },
-      { code: "N72", tier: "Diamond", protection: "6 years", text: "Our top package: the longest-lasting Nanoshield protection." },
+      { code: "N72", tier: "Diamond", protection: "7 years", text: "Our top package: the longest-lasting Nanoshield protection." },
     ],
     skinx: {
       code: "P60",
